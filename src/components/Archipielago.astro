@@ -1,0 +1,39 @@
+---
+// Esquema de posición del archipiélago a partir de coordenadas aproximadas
+// (longitud y latitud del centro de cada isla). No está a escala ni representa datos.
+const islas = [
+  { nombre: 'La Palma', lon: -17.85, lat: 28.68, ancla: 'end', dx: -18, dy: 4 },
+  { nombre: 'El Hierro', lon: -18.0, lat: 27.75, ancla: 'middle', dx: 0, dy: 30 },
+  { nombre: 'La Gomera', lon: -17.23, lat: 28.11, ancla: 'end', dx: -18, dy: 5 },
+  { nombre: 'Tenerife', lon: -16.6, lat: 28.28, ancla: 'middle', dx: 0, dy: -16 },
+  { nombre: 'Gran Canaria', lon: -15.6, lat: 27.96, ancla: 'middle', dx: 0, dy: 26 },
+  { nombre: 'Fuerteventura', lon: -14.0, lat: 28.4, ancla: 'middle', dx: 0, dy: 26 },
+  { nombre: 'Lanzarote', lon: -13.65, lat: 29.04, ancla: 'start', dx: 18, dy: 5 },
+  { nombre: 'La Graciosa', lon: -13.5, lat: 29.25, ancla: 'start', dx: 18, dy: 2 },
+];
+
+// Proyección equirectangular simple: 1 grado de latitud = 100 unidades,
+// longitud corregida por cos(28.5°) ≈ 0,88.
+const x = (lon: number) => (lon + 18.4) * 88;
+const y = (lat: number) => (29.45 - lat) * 100;
+---
+
+<figure class="archipielago">
+  <svg viewBox="-20 -10 560 230" role="img" aria-labelledby="archipielago-titulo">
+    <title id="archipielago-titulo">
+      Posición aproximada de las islas Canarias, de El Hierro a La Graciosa
+    </title>
+    {
+      islas.map((isla, i) => (
+        <g style={`--i: ${i}`}>
+          <circle class="halo" cx={x(isla.lon)} cy={y(isla.lat)} r="14" />
+          <circle class="isla" cx={x(isla.lon)} cy={y(isla.lat)} r="5" />
+          <text x={x(isla.lon) + isla.dx} y={y(isla.lat) + isla.dy} text-anchor={isla.ancla}>
+            {isla.nombre}
+          </text>
+        </g>
+      ))
+    }
+  </svg>
+  <figcaption>Esquema de posición de las islas, sin escala.</figcaption>
+</figure>

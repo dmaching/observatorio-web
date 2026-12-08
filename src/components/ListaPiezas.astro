@@ -1,0 +1,45 @@
+---
+import { fecha, nombreHerramienta, ruta, type Pieza } from '../lib/piezas';
+
+interface Props {
+  piezas: Pieza[];
+}
+const { piezas } = Astro.props;
+---
+
+{
+  piezas.length === 0 ? (
+    <p class="vacio">
+      Todavía no hay piezas publicadas. Las primeras están en preparación a partir de
+      datos del INE y del ISTAC.
+    </p>
+  ) : (
+    <ul class="piezas">
+      {piezas.map((p) => (
+        <li class="pieza">
+          <a href={ruta(`/piezas/${p.id}/`)}>
+            <div>
+              <h3>
+                {p.data.titulo}
+                {p.data.borrador && <span class="etiqueta-borrador">Borrador</span>}
+              </h3>
+              <p>{p.data.descripcion}</p>
+            </div>
+            <dl>
+              <dt>Territorio</dt>
+              <dd>{p.data.territorio}</dd>
+              <dt>Periodo</dt>
+              <dd>{p.data.periodo}</dd>
+            </dl>
+            <dl>
+              <dt>Formato</dt>
+              <dd>{nombreHerramienta[p.data.herramienta]}</dd>
+              <dt>Publicado</dt>
+              <dd>{p.data.publicado ? fecha(p.data.publicado) : 'Sin publicar'}</dd>
+            </dl>
+          </a>
+        </li>
+      ))}
+    </ul>
+  )
+}

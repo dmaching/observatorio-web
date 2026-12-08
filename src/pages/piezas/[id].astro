@@ -1,0 +1,81 @@
+---
+import Base from '../../layouts/Base.astro';
+import { render } from 'astro:content';
+import { fecha, nombreHerramienta, piezasVisibles, ruta, type Pieza } from '../../lib/piezas';
+
+export async function getStaticPaths() {
+  const piezas = await piezasVisibles();
+  return piezas.map((pieza) => ({ params: { id: pieza.id }, props: { pieza } }));
+}
+
+const { pieza } = Astro.props as { pieza: Pieza };
+const d = pieza.data;
+const { Content } = await render(pieza);
+
+// Un dashboard propio se sirve desde public/dashboards/; Tableau Public y
+// Power BI ("publicar en la web") se insertan con su URL pública.
+const v = d.visualizacion;
+const srcVisor = v && v.tipo === 'iframe' ? ruta(v.src) : v?.src;
+---
+
+<Base titulo={d.titulo} descripcion={d.descripcion} tipo="article" noIndexar={d.borrador}>
+  <article>
+    <header class="ficha-cabecera">
+      <h1>
+        {d.titulo}
+        {d.borrador && <span class="etiqueta-borrador">Borrador</span>}
+      </h1>
+      <p class="pregunta">{d.pregunta}</p>
+      <dl class="ficha-datos">
+        <div><dt>Territorio</dt><dd>{d.territorio}</dd></div>
+        <div><dt>Periodo</dt><dd>{d.periodo}</dd></div>
+        <div><dt>Formato</dt><dd>{nombreHerramienta[d.herramienta]}</dd></div>
+        <div>
+          <dt>Publicado</dt>
+          <dd>{d.publicado ? fecha(d.publicado) : 'Sin publicar'}</dd>
+        </div>
+        {d.actualizado && <div><dt>Actualizado</dt><dd>{fecha(d.actualizado)}</dd></div>}
+      </dl>
+    </header>
+
+    {
+      v && v.tipo !== 'enlace' ? (
+        <div class="visor">
+          <iframe
+            src={srcVisor}
+            title={`Visualización: ${d.titulo}`}
+            height={v.alto}
+            loading="lazy"
+            allowfullscreen
+          />
+        </div>
+      ) : v ? (
+        <p class="visor-pendiente">
+          Esta visualización se consulta fuera del sitio: <a href={v.src}>abrir la visualización</a>.
+        </p>
+      ) : (
+        <p class="visor-pendiente">La visualización de esta pieza aún no está publicada.</p>
+      )
+    }
+
+    <div class="prosa seccion">
+      <Content />
+
+      <h2>Fuentes</h2>
+      {
+        d.fuentes.length ? (
+          <ul class="fuentes">
+            {d.fuentes.map((f) => (
+              <li>
+                <a href={f.url}>{f.nombre}</a>
+                {f.consultado && <>, consultado el {fecha(f.consultado)}</>}
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p>Fuentes pendientes de documentar.</p>
+        )
+      }
+    </div>
+  </article>
+</Base>

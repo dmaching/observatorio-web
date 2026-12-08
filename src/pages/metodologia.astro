@@ -1,0 +1,56 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base
+  titulo="Metodología"
+  descripcion="Criterios con los que se obtienen, transforman y presentan los datos del Observatorio Económico: fuentes, inflación, medias y medianas, y comparaciones territoriales."
+>
+  <div class="prosa ficha-cabecera">
+    <h1>Metodología</h1>
+    <p>
+      Estos criterios se aplican a todas las piezas. Cada una añade en su ficha las
+      fuentes concretas, el periodo y las transformaciones que le afectan.
+    </p>
+
+    <h2>Fuentes y trazabilidad</h2>
+    <p>
+      Se usan fuentes oficiales: principalmente el INE y el ISTAC. Cada descarga se
+      conserva tal como se recibió, con la fecha de extracción, la URL consultada y una
+      huella del contenido, de modo que una revisión posterior de la fuente no sustituye
+      sin rastro a la anterior. El código de descarga es público en
+      <a href="https://github.com/dmaching/pipelines-indicadores">pipelines-indicadores</a>.
+    </p>
+
+    <h2>Valores nominales y reales</h2>
+    <p>
+      Para expresar una cantidad del periodo <i>t</i> en euros del periodo base <i>b</i>
+      se multiplica por el cociente entre el IPC de <i>b</i> y el IPC de <i>t</i>. Cada
+      pieza indica qué serie del IPC usa, su territorio y su base. Descontar la inflación
+      mide la evolución frente a una cesta de consumo; comparar un precio con los ingresos
+      mide la accesibilidad. Son preguntas distintas y se presentan por separado.
+    </p>
+
+    <h2>Media, mediana y distribución</h2>
+    <p>
+      La media y la mediana responden a preguntas diferentes. Con salarios de 1.200,
+      1.300, 1.400, 1.500 y 6.600 euros, la media es 2.400 y la mediana 1.400: cuatro de
+      cada cinco personas cobran menos que la media. Solo se muestran medianas publicadas
+      por la fuente; nunca se derivan de la media ni se promedian entre territorios.
+    </p>
+
+    <h2>Comparaciones entre territorios y en el tiempo</h2>
+    <ul>
+      <li>Un dato autonómico o provincial no se presenta como si fuera insular.</li>
+      <li>Se señalan los cambios de base, las rupturas de serie y las revisiones.</li>
+      <li>Un dato ausente no es cero, y una estimación no es una observación.</li>
+      <li>Una correlación no se interpreta como efecto causal.</li>
+    </ul>
+
+    <h2>Correcciones</h2>
+    <p>
+      Si una pieza contiene un error, se corrige en la propia ficha y se indica qué cambió
+      y cuándo.
+    </p>
+  </div>
+</Base>

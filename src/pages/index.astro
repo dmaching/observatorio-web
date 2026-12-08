@@ -1,0 +1,67 @@
+---
+import Base from '../layouts/Base.astro';
+import Archipielago from '../components/Archipielago.astro';
+import ListaPiezas from '../components/ListaPiezas.astro';
+import { piezasVisibles, ruta } from '../lib/piezas';
+import { preguntas } from '../data/preguntas';
+
+const piezas = await piezasVisibles();
+---
+
+<Base
+  titulo="Observatorio Económico"
+  descripcion="Visualizaciones sobre la economía de Canarias y España con datos oficiales: vivienda, salarios, pensiones, turismo, población e inversión pública."
+>
+  <section class="portada" aria-labelledby="titulo-portada">
+    <div>
+      <h1 id="titulo-portada">La economía de Canarias, contada con datos oficiales</h1>
+      <p>
+        Visualizaciones sobre vivienda, salarios, pensiones, turismo y población en las
+        islas y en España. Cada una explica qué mide, de dónde salen los datos y qué no
+        permiten concluir.
+      </p>
+    </div>
+    <Archipielago />
+  </section>
+
+  <section class="seccion" aria-labelledby="titulo-piezas">
+    <h2 id="titulo-piezas">Piezas</h2>
+    <p class="entradilla">Dashboards y gráficos publicados, del más reciente al más antiguo.</p>
+    <ListaPiezas piezas={piezas} />
+  </section>
+
+  <section class="seccion" aria-labelledby="titulo-preguntas">
+    <h2 id="titulo-preguntas">Preguntas abiertas</h2>
+    <p class="entradilla">
+      Temas que quiero investigar. No es un calendario: cada uno se publicará cuando
+      haya datos que permitan responderlo con rigor.
+    </p>
+    <dl class="preguntas">
+      {
+        preguntas.map((q) => (
+          <div>
+            <dt>{q.tema}</dt>
+            <dd>
+              {q.pregunta}
+              <span class="matiz">{q.matiz}</span>
+            </dd>
+          </div>
+        ))
+      }
+    </dl>
+  </section>
+
+  <section class="seccion" aria-labelledby="titulo-criterios">
+    <h2 id="titulo-criterios">Cómo se hace</h2>
+    <ul class="principios">
+      <li>Fuentes oficiales, con enlace a la tabla exacta y fecha de consulta.</li>
+      <li>Euros corrientes y euros constantes por separado, indicando el deflactor.</li>
+      <li>Media y mediana solo cuando la fuente las publica; ninguna se estima sin avisar.</li>
+      <li>Ningún dato autonómico o provincial se presenta como si fuera insular.</li>
+      <li>Las correlaciones se muestran como tales, sin atribuir causas.</li>
+    </ul>
+    <p style="margin-top: 1.25rem">
+      <a href={ruta('/metodologia/')}>Leer la metodología completa</a>
+    </p>
+  </section>
+</Base>
