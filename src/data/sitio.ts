@@ -31,8 +31,7 @@ export const sitio = {
 export const titular = {
   nombre: 'Daniel Machín González',
   // Correo de contacto público para el aviso legal y para ejercer derechos RGPD.
-  // Pendiente de decidir: conviene una dirección dedicada al proyecto.
-  email: '',
+  email: 'daniel.machin.g@gmail.com',
   descripcion: 'Ingeniero de datos con formación matemática.',
   // Perfiles públicos del autor (se usan en schema.org como sameAs).
   perfiles: ['https://github.com/dmaching'] as string[],
