@@ -1,0 +1,93 @@
+# Integración y despliegue continuos de observatorio-web en GitHub Pages.
+#
+# - Pull request: comprueba tipos, compila con la URL de producción y revisa
+#   los enlaces internos. No publica nada.
+# - Push a main: lo mismo y, si todo pasa, publica en GitHub Pages.
+# - repository_dispatch (datos-actualizados): reservado para que los pipelines
+#   pidan una recompilación cuando haya datos nuevos para los dashboards.
+#
+# URL pública: variables del repositorio SITE_URL y BASE_PATH. Sin ellas se usa
+# https://<usuario>.github.io/<repositorio>/. Con dominio propio, definir
+# SITE_URL=https://dominio y BASE_PATH=/ en Settings > Secrets and variables >
+# Actions > Variables. No hace falta tocar este archivo.
+
+name: Web
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  repository_dispatch:
+    types: [datos-actualizados]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: web-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  SITE_URL: ${{ vars.SITE_URL || format('https://{0}.github.io', github.repository_owner) }}
+  BASE_PATH: ${{ vars.BASE_PATH || format('/{0}', github.event.repository.name) }}
+
+jobs:
+  build:
+    name: Comprobar y compilar
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - name: Instalar dependencias (package-lock.json)
+        run: npm ci
+      - name: Workflows (actionlint)
+        run: |
+          pip install actionlint-py
+          actionlint
+      - name: Tipos y plantillas (astro check)
+        run: npm run check
+      - name: Compilar (valida el frontmatter de cada pieza)
+        run: npm run build
+      - name: Enlaces internos y dashboards insertados
+        run: node scripts/check-links.mjs dist "$BASE_PATH"
+      - name: Sin borradores en la salida
+        run: |
+          if grep -rl 'name="robots" content="noindex' dist --include=*.html; then
+            echo "::error::Hay páginas con noindex (borradores) en dist/"
+            exit 1
+          fi
+      - name: Resumen
+        run: |
+          {
+            echo "### Sitio compilado"
+            echo "- URL: ${SITE_URL}${BASE_PATH}"
+            echo "- Páginas HTML: $(find dist -name '*.html' | wc -l)"
+            echo "- Dashboards en public/dashboards/: $(find public/dashboards -mindepth 1 -maxdepth 1 -type d | wc -l)"
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Guardar el sitio para Pages
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+  deploy:
+    name: Publicar en GitHub Pages
+    needs: build
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
