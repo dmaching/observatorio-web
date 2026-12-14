@@ -1,0 +1,119 @@
+---
+import Base from '../layouts/Base.astro';
+import Contacto from '../components/Contacto.astro';
+import { ruta, fecha } from '../lib/piezas';
+import { sitio, titular } from '../data/sitio';
+
+const revisado = new Date(sitio.textosLegalesRevisados);
+---
+
+<Base
+  titulo="Aviso legal"
+  descripcion="Titular del Observatorio Económico, condiciones de uso, licencia de los contenidos y condiciones de reutilización de los datos del INE y del ISTAC."
+  migas={[{ nombre: 'Aviso legal', href: '/aviso-legal/' }]}
+>
+  <div class="prosa ficha-cabecera">
+    <h1>Aviso legal</h1>
+    <p class="nota-revision">
+      Última revisión: <time datetime={sitio.textosLegalesRevisados}>{fecha(revisado)}</time>.
+    </p>
+
+    <h2 id="titular">Titular del sitio</h2>
+    <dl class="datos-legales">
+      <div><dt>Titular</dt><dd>{titular.nombre}</dd></div>
+      <div><dt>Contacto</dt><dd><Contacto /></dd></div>
+      {titular.nif && <div><dt>NIF</dt><dd>{titular.nif}</dd></div>}
+      {titular.domicilio && <div><dt>Domicilio</dt><dd>{titular.domicilio}</dd></div>}
+    </dl>
+    <p>
+      {sitio.nombre} es un proyecto personal de divulgación sin finalidad comercial: no
+      incluye publicidad, no vende productos ni presta servicios, y no genera ingresos para su
+      titular. Por eso no constituye un servicio de la sociedad de la información en el sentido de
+      la Ley 34/2002 (LSSI-CE). Aun así, aquí se identifica a su titular y una vía de contacto, y
+      se añadirá el resto de datos que exige el artículo 10 de esa ley si el sitio llegara a tener
+      alguna actividad económica.
+    </p>
+
+    <h2 id="uso">Condiciones de uso</h2>
+    <p>
+      El acceso al sitio es libre y gratuito y no requiere registro. Quien lo visita se compromete
+      a usarlo conforme a la ley y a no realizar acciones que puedan dañar su funcionamiento.
+    </p>
+
+    <h2 id="propiedad-intelectual">Propiedad intelectual y licencia</h2>
+    <p>
+      Salvo que se indique otra cosa, los textos, gráficos y dashboards propios de este sitio se
+      publican bajo licencia <a href={sitio.licencia.url} rel="license">{sitio.licencia.nombre}</a>.
+      Puedes copiarlos, adaptarlos y redistribuirlos, también con fines comerciales, citando la
+      autoría ({titular.nombre}, {sitio.nombre}), enlazando la pieza original e indicando si has
+      hecho cambios.
+    </p>
+    <p>
+      El código fuente se publica en <a href={sitio.repositorios.web}>observatorio-web</a> y
+      <a href={sitio.repositorios.datos}>pipelines-indicadores</a>, con las condiciones que
+      indique cada repositorio. Las marcas, logotipos y nombres de organismos y productos de
+      terceros pertenecen a sus titulares y se citan solo para identificarlos.
+    </p>
+
+    <h2 id="datos-de-terceros">Datos de terceros y su reutilización</h2>
+    <p>
+      Las piezas se elaboran con datos públicos reutilizados conforme a la Ley 37/2007, sobre
+      reutilización de la información del sector público, y a las condiciones de cada organismo:
+    </p>
+    <ul>
+      <li>
+        <strong>Instituto Nacional de Estadística (INE).</strong> Su información estadística se
+        ofrece bajo licencia CC BY 4.0. Las piezas lo citan como «Elaboración propia con datos
+        extraídos del sitio web del INE: www.ine.es».
+        <a href="https://www.ine.es/dyngs/AYU/index.htm?cid=125">Aviso legal del INE</a>.
+      </li>
+      <li>
+        <strong>Instituto Canario de Estadística (ISTAC).</strong> Sus datos son reutilizables con
+        fines comerciales y no comerciales. Las piezas lo citan como «Fuente: Instituto Canario de
+        Estadística (ISTAC)».
+        <a href="https://www.gobiernodecanarias.org/istac/aviso_legal.html">Aviso legal del ISTAC</a>.
+      </li>
+    </ul>
+    <p>
+      En todos los casos se indica la tabla de origen, la fecha de consulta y, cuando la fuente la
+      publica, la fecha de su última actualización. Ningún organismo de origen participa en este
+      sitio, lo patrocina ni respalda sus análisis. Las transformaciones aplicadas se describen en
+      cada pieza y en la <a href={ruta('/metodologia/')}>metodología</a>.
+    </p>
+
+    <h2 id="responsabilidad">Exactitud y responsabilidad</h2>
+    <p>
+      Los contenidos tienen carácter informativo y divulgativo. Se elaboran con cuidado, pero
+      pueden contener errores o quedar desactualizados cuando las fuentes revisan sus datos. Si
+      detectas un error, escríbeme a <Contacto />: se corregirá en la propia pieza indicando qué
+      cambió y cuándo.
+    </p>
+    <p>
+      Nada de lo publicado constituye asesoramiento financiero, de inversión, fiscal ni jurídico,
+      ni una recomendación para tomar decisiones económicas.
+    </p>
+
+    <h2 id="enlaces">Enlaces a otros sitios</h2>
+    <p>
+      Los enlaces a sitios externos se ofrecen como referencia. Su contenido y sus políticas de
+      privacidad dependen de sus titulares.
+    </p>
+
+    <h2 id="accesibilidad">Accesibilidad</h2>
+    <p>
+      El sitio se diseña con el objetivo de cumplir las pautas WCAG 2.2 de nivel AA: HTML
+      semántico, contraste suficiente, navegación con teclado y la información esencial de cada
+      gráfico también en texto. Si encuentras una barrera de accesibilidad, escríbeme a
+      <Contacto />.
+    </p>
+
+    <h2 id="privacidad">Privacidad</h2>
+    <p>
+      El tratamiento de datos personales se explica en la
+      <a href={ruta('/privacidad/')}>política de privacidad y cookies</a>.
+    </p>
+
+    <h2 id="legislacion">Legislación aplicable</h2>
+    <p>Este aviso se rige por la legislación española y la normativa de la Unión Europea.</p>
+  </div>
+</Base>

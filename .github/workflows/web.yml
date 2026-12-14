@@ -1,7 +1,7 @@
 # Integración y despliegue continuos de observatorio-web en GitHub Pages.
 #
 # - Pull request: comprueba tipos, compila con la URL de producción y revisa
-#   los enlaces internos. No publica nada.
+#   enlaces internos, privacidad (nada de terceros) y SEO. No publica nada.
 # - Push a main: lo mismo y, si todo pasa, publica en GitHub Pages.
 # - repository_dispatch (datos-actualizados): reservado para que los pipelines
 #   pidan una recompilación cuando haya datos nuevos para los dashboards.
@@ -31,6 +31,9 @@ concurrency:
 env:
   SITE_URL: ${{ vars.SITE_URL || format('https://{0}.github.io', github.repository_owner) }}
   BASE_PATH: ${{ vars.BASE_PATH || format('/{0}', github.event.repository.name) }}
+  # Códigos de verificación de Search Console y Bing Webmaster Tools (opcionales).
+  PUBLIC_GOOGLE_SITE_VERIFICATION: ${{ vars.GOOGLE_SITE_VERIFICATION }}
+  PUBLIC_BING_SITE_VERIFICATION: ${{ vars.BING_SITE_VERIFICATION }}
 
 jobs:
   build:
@@ -54,12 +57,16 @@ jobs:
         run: npm run build
       - name: Enlaces internos y dashboards insertados
         run: node scripts/check-links.mjs dist "$BASE_PATH"
-      - name: Sin borradores en la salida
+      - name: Privacidad (sin recursos de terceros ni cookies)
+        run: node scripts/check-privacidad.mjs dist
+      - name: SEO y datos legales
+        # En main es estricto: no se publica sin los datos de contacto del titular.
         run: |
-          if grep -rl 'name="robots" content="noindex' dist --include=*.html; then
-            echo "::error::Hay páginas con noindex (borradores) en dist/"
-            exit 1
+          estricto=""
+          if [ "$GITHUB_EVENT_NAME" != "pull_request" ] && [ "$GITHUB_REF" = "refs/heads/main" ]; then
+            estricto="--estricto"
           fi
+          node scripts/check-seo.mjs dist "${SITE_URL}${BASE_PATH}" $estricto
       - name: Resumen
         run: |
           {

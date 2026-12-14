@@ -8,12 +8,24 @@ const piezas = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/piezas' }),
   schema: z.object({
     titulo: z.string(),
-    // Resumen para buscadores y redes: conviene no superar ~160 caracteres.
-    descripcion: z.string().max(200),
+    // Resumen para buscadores y redes. Google suele cortar hacia los 155-160
+    // caracteres; por debajo de 50 se queda corto para el fragmento de resultados.
+    descripcion: z.string().min(50).max(160),
     pregunta: z.string(),
     territorio: z.string(),
     periodo: z.string(),
     temas: z.array(z.string()).default([]),
+    // Las 2-5 conclusiones principales, en texto. Los buscadores no leen lo que hay
+    // dentro del iframe del dashboard: esto es lo que indexan y lo que se lee sin
+    // cargar la visualización.
+    conclusiones: z.array(z.string()).default([]),
+    // Imagen para redes sociales (1200x630 en public/). Sin ella se usa la genérica.
+    imagen: z
+      .object({
+        src: z.string().startsWith('/'),
+        alt: z.string(),
+      })
+      .optional(),
     herramienta: z.enum(['html', 'tableau', 'powerbi', 'otra']),
     // iframe: dashboard HTML propio en public/dashboards/<carpeta>/
     // tableau / powerbi: URL pública de inserción
@@ -31,6 +43,9 @@ const piezas = defineCollection({
           nombre: z.string(),
           url: z.string().url(),
           consultado: z.coerce.date().optional(),
+          // Fecha de última actualización que indica la propia fuente. El INE y el
+          // ISTAC piden mencionarla al reutilizar sus datos.
+          actualizadoFuente: z.coerce.date().optional(),
         }),
       )
       .default([]),

@@ -30,7 +30,9 @@ npm run preview  # sirve dist/ para revisarlo
 | `src/content/piezas/*.md` | Una ficha por visualización: frontmatter con pregunta, territorio, periodo, fuentes y estado; cuerpo con qué mide, metodología y limitaciones. |
 | `src/content.config.ts` | Esquema de las fichas. Si falta un campo obligatorio, el build falla. |
 | `public/dashboards/<pieza>/index.html` | Dashboards HTML propios, autocontenidos. |
-| `src/pages/` | Portada, ficha de cada pieza, metodología y `robots.txt`. |
+| `src/pages/` | Portada, ficha de cada pieza, metodología, acerca de, aviso legal, privacidad, 404, `robots.txt` y `rss.xml`. |
+| `src/data/sitio.ts` | Nombre del sitio, licencia y datos del titular (aviso legal, privacidad, schema.org). |
+| `src/lib/seo.ts` | Datos estructurados schema.org. |
 | `src/styles/global.css` | Paleta, tipografía y maquetación. Modo claro y oscuro. |
 
 ## Publicar una pieza
@@ -40,6 +42,8 @@ npm run preview  # sirve dist/ para revisarlo
    declarar en la ficha:
 
    ```yaml
+   conclusiones:
+     - Frase que resume el hallazgo principal, con cifras y unidades.
    visualizacion:
      tipo: iframe
      src: /dashboards/<nombre>/
@@ -53,11 +57,17 @@ npm run preview  # sirve dist/ para revisarlo
 La información esencial de cada gráfico tiene que estar también en el texto de la ficha,
 no solo en tooltips.
 
-## SEO incluido
+## SEO
 
-Título y descripción por página, URL canónica, Open Graph, `sitemap-index.xml`
-(integración `@astrojs/sitemap`), `robots.txt` y `noindex` en borradores. Para que las
-URLs absolutas sean correctas, compilar con la URL pública:
+Cada página lleva título y descripción propios, URL canónica, Open Graph y tarjeta de X
+con imagen (`public/og-default.png`, 1200×630, o la de la pieza), `robots`, autor y datos
+estructurados schema.org en JSON-LD (`src/lib/seo.ts`): `WebSite` y `Person` en todas,
+`Article` en cada pieza con sus fuentes oficiales como `Dataset` en `isBasedOn`,
+`AboutPage` en «Acerca de» y `BreadcrumbList` con migas de pan visibles. Además:
+`sitemap-index.xml` con `lastmod` de cada pieza, `robots.txt`, canal `rss.xml`, página
+404 y `apple-touch-icon`.
+
+Para que las URLs absolutas sean correctas, compilar con la URL pública:
 
 ```powershell
 $env:SITE_URL = 'https://midominio.es'; npm run build
@@ -65,6 +75,48 @@ $env:SITE_URL = 'https://midominio.es'; npm run build
 
 Si se publica en una subruta (GitHub Pages sin dominio propio), añadir también
 `$env:BASE_PATH = '/observatorio-web'`.
+
+Lo que más pesa para posicionar cada pieza depende del contenido, no de la plantilla:
+
+- Los buscadores no leen lo que hay dentro del iframe de un dashboard. La ficha tiene que
+  contar en texto qué muestra: `conclusiones` (2-5 frases) y el cuerpo en Markdown.
+- `titulo` con las palabras que alguien buscaría («precio de la vivienda en Canarias»), y
+  `descripcion` de 50 a 160 caracteres (el esquema lo exige).
+- Una imagen propia por pieza (`imagen`) mejora cómo se ve al compartirla.
+
+Search Console y Bing: crear la propiedad, copiar el código de verificación de la etiqueta
+meta en las variables del repositorio `GOOGLE_SITE_VERIFICATION` y
+`BING_SITE_VERIFICATION`, publicar y dar de alta `sitemap-index.xml`. Mientras el sitio
+esté en una subruta de github.io, los buscadores no leen `robots.txt`: un dominio propio lo
+resuelve y además concentra la autoridad del sitio en una URL que no depende de GitHub.
+
+## Cumplimiento legal
+
+Páginas `aviso-legal`, `privacidad` (incluye cookies) y `acerca`, enlazadas desde el pie
+de todas las páginas. Revisadas el 14/12/2026 frente a LSSI-CE (arts. 10 y 22.2), RGPD
+(art. 13) y las condiciones de reutilización del INE y del ISTAC. No sustituyen el
+consejo de un abogado.
+
+- **Datos del titular**: solo en `src/data/sitio.ts`. Con el correo vacío, las páginas
+  muestran un aviso en rojo y el CI de `main` no publica.
+- **Sin cookies ni banner**: el sitio no instala cookies, no tiene analítica, formularios
+  ni recursos de terceros. `scripts/check-privacidad.mjs` hace fallar el CI si alguna
+  página carga algo de otro dominio o usa `cookie`/`localStorage`. Si un día se añade
+  analítica, primero se actualiza la política y, si instala cookies no exentas, se añade
+  consentimiento.
+- **Tableau Public y Power BI**: no se cargan al abrir la ficha. Se muestra un aviso con
+  un botón «Cargar la visualización» y un enlace para abrirla en el proveedor. Es el único
+  JavaScript de cliente del sitio y solo aparece en esas fichas.
+- **Dashboards propios** (`public/dashboards/`): las bibliotecas de gráficos se copian
+  dentro de la carpeta del dashboard, nunca desde un CDN. Cada `index.html` lleva
+  `<meta name="robots" content="noindex, indexifembedded">` para que cuente como parte
+  de su ficha y no como página suelta (el CI lo exige).
+- **Citas de las fuentes**: las fórmulas que piden el INE y el ISTAC se añaden solas según
+  el dominio de cada fuente. Rellenar `consultado` y, si la fuente la publica,
+  `actualizadoFuente`.
+- **Si el sitio pasa a tener actividad económica** (publicidad, servicios, venta),
+  completar `nif` y `domicilio` en `src/data/sitio.ts` (LSSI-CE art. 10) y revisar los
+  textos.
 
 ## Integración y despliegue continuos
 
@@ -76,7 +128,11 @@ Si se publica en una subruta (GitHub Pages sin dominio propio), añadir también
    que falta, herramienta desconocida, fuente sin URL) rompe la compilación.
 4. `scripts/check-links.mjs`: cada `href` y `src` interno, incluidos los iframes de
    `public/dashboards/`, tiene que existir en `dist/` con la subruta de Pages.
-5. Ninguna página con `noindex` (borradores) en la salida.
+5. `scripts/check-privacidad.mjs`: ninguna página carga recursos de terceros ni usa
+   almacenamiento del navegador.
+6. `scripts/check-seo.mjs`: título, descripción, canonical, `og:image`, un solo `h1`,
+   JSON-LD válido, sin títulos ni descripciones repetidos y sin `noindex` (salvo la 404).
+   En `main` también exige los datos de contacto del titular.
 
 En `main`, si todo pasa, se publica en GitHub Pages. Los pull requests no publican.
 
@@ -96,6 +152,8 @@ Para reproducir el CI en local:
 npm ci; npm run check
 $env:SITE_URL = 'https://dmaching.github.io'; $env:BASE_PATH = '/observatorio-web'
 npm run build; node scripts/check-links.mjs dist /observatorio-web
+node scripts/check-privacidad.mjs dist
+node scripts/check-seo.mjs dist https://dmaching.github.io/observatorio-web/
 ```
 
 `package.json` fija `@astrojs/astro2tsx` en 0.1.5 (`overrides`): la 0.1.6 (7/12/2026)
@@ -107,6 +165,10 @@ cuando se actualice a Astro 6 o salga una versión corregida.
 - Astro estático en un repositorio separado de los pipelines (26/11/2026).
 - Sin fuentes web externas ni JavaScript de cliente: tipografías del sistema y HTML puro.
 - GitHub Pages con despliegue desde GitHub Actions (14/12/2026). Sin secretos.
-- Pendiente: dominio y cómo llegan los datos de los pipelines a cada dashboard.
+- SEO técnico, textos legales y comprobaciones de privacidad en el CI (14/12/2026).
+  Contenidos bajo CC BY 4.0. Sin cookies ni analítica; Tableau y Power BI solo bajo
+  demanda.
+- Pendiente: dominio, correo de contacto público y cómo llegan los datos de los
+  pipelines a cada dashboard.
 - Mientras se publique en una subruta, los buscadores no leen `robots.txt` (solo lo
   buscan en la raíz del dominio). El sitemap hay que darlo de alta en Search Console.

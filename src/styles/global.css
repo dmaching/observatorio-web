@@ -412,3 +412,106 @@ a:hover {
 .fuentes {
   padding-left: 1.2rem;
 }
+
+/* Migas de pan */
+.migas ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.5rem;
+  margin: 0;
+  padding: 1rem 0 0;
+  list-style: none;
+  font-size: var(--t-0);
+  color: var(--tenue);
+}
+.migas li + li::before {
+  content: '/';
+  margin-right: 0.5rem;
+  color: var(--linea);
+}
+.migas a {
+  color: var(--tenue);
+}
+
+/* Pie: enlaces legales */
+.pie-legal {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  margin-top: 0.5rem;
+}
+.pie a {
+  color: var(--tenue);
+}
+
+/* Conclusiones de una pieza */
+.conclusiones {
+  margin-top: 2.5rem;
+  max-width: var(--medida);
+}
+.conclusiones h2 {
+  font-size: var(--t-2);
+  margin-bottom: 0.75rem;
+}
+.conclusiones ul {
+  margin: 0;
+  padding-left: 1.2rem;
+}
+.conclusiones li + li {
+  margin-top: 0.5rem;
+}
+
+/* Insertos de terceros: aviso previo y carga bajo demanda */
+.visor-externo .aviso-externo {
+  display: grid;
+  gap: 1.25rem;
+  padding: clamp(1.5rem, 4vw, 2.5rem);
+}
+.acciones-externo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 1.5rem;
+  align-items: center;
+}
+.boton {
+  font: inherit;
+  font-weight: 600;
+  padding: 0.6rem 1.1rem;
+  border: 0;
+  border-radius: 4px;
+  background: var(--oceano);
+  color: var(--superficie);
+  cursor: pointer;
+}
+.boton:hover {
+  filter: brightness(1.1);
+}
+
+/* Textos legales */
+.nota-revision,
+.nota-fuentes {
+  color: var(--tenue);
+  font-size: var(--t-0);
+}
+.datos-legales {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding-block: 1rem;
+  border-block: 1px solid var(--linea);
+}
+.datos-legales > div {
+  display: grid;
+  grid-template-columns: 8rem 1fr;
+  gap: 1rem;
+}
+.datos-legales dt {
+  color: var(--tenue);
+}
+.datos-legales dd {
+  margin: 0;
+}
+[data-pendiente-legal] {
+  color: var(--lava);
+  font-weight: 600;
+}
