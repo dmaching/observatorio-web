@@ -1,7 +1,15 @@
 ---
 import Base from '../../layouts/Base.astro';
 import { render } from 'astro:content';
-import { fecha, nombreHerramienta, piezasVisibles, ruta, type Pieza } from '../../lib/piezas';
+import {
+  citasOficiales,
+  fecha,
+  nombreHerramienta,
+  piezasVisibles,
+  ruta,
+  type Pieza,
+} from '../../lib/piezas';
+import { articuloPieza } from '../../lib/seo';
 
 export async function getStaticPaths() {
   const piezas = await piezasVisibles();
@@ -11,14 +19,31 @@ export async function getStaticPaths() {
 const { pieza } = Astro.props as { pieza: Pieza };
 const d = pieza.data;
 const { Content } = await render(pieza);
+const url = new URL(Astro.url.pathname, Astro.site).href;
 
-// Un dashboard propio se sirve desde public/dashboards/; Tableau Public y
-// Power BI ("publicar en la web") se insertan con su URL pública.
+// Un dashboard propio se sirve desde public/dashboards/ y se inserta directamente:
+// no carga nada de terceros (lo comprueba scripts/check-privacidad.mjs).
+// Tableau Public y Power BI se sirven desde servidores de terceros que instalan
+// cookies, así que no se cargan hasta que el visitante lo pide (LSSI-CE art. 22.2).
 const v = d.visualizacion;
-const srcVisor = v && v.tipo === 'iframe' ? ruta(v.src) : v?.src;
+const proveedores = {
+  tableau: { nombre: 'Tableau Public', empresa: 'Salesforce' },
+  powerbi: { nombre: 'Power BI', empresa: 'Microsoft' },
+} as const;
+const externo = v && (v.tipo === 'tableau' || v.tipo === 'powerbi') ? proveedores[v.tipo] : null;
 ---
 
-<Base titulo={d.titulo} descripcion={d.descripcion} tipo="article" noIndexar={d.borrador}>
+<Base
+  titulo={d.titulo}
+  descripcion={d.descripcion}
+  tipo="article"
+  noIndexar={d.borrador}
+  imagen={d.imagen}
+  publicado={d.publicado}
+  actualizado={d.actualizado}
+  migas={[{ nombre: d.titulo, href: `/piezas/${pieza.id}/` }]}
+  schema={[articuloPieza(pieza, url, Astro.site!)]}
+>
   <article>
     <header class="ficha-cabecera">
       <h1>
@@ -32,22 +57,61 @@ const srcVisor = v && v.tipo === 'iframe' ? ruta(v.src) : v?.src;
         <div><dt>Formato</dt><dd>{nombreHerramienta[d.herramienta]}</dd></div>
         <div>
           <dt>Publicado</dt>
-          <dd>{d.publicado ? fecha(d.publicado) : 'Sin publicar'}</dd>
+          <dd>
+            {d.publicado ? <time datetime={d.publicado.toISOString()}>{fecha(d.publicado)}</time> : 'Sin publicar'}
+          </dd>
         </div>
-        {d.actualizado && <div><dt>Actualizado</dt><dd>{fecha(d.actualizado)}</dd></div>}
+        {
+          d.actualizado && (
+            <div>
+              <dt>Actualizado</dt>
+              <dd><time datetime={d.actualizado.toISOString()}>{fecha(d.actualizado)}</time></dd>
+            </div>
+          )
+        }
       </dl>
     </header>
 
     {
-      v && v.tipo !== 'enlace' ? (
+      d.conclusiones.length > 0 && (
+        <section class="conclusiones" aria-labelledby="titulo-conclusiones">
+          <h2 id="titulo-conclusiones">En resumen</h2>
+          <ul>
+            {d.conclusiones.map((c) => (
+              <li>{c}</li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+
+    {
+      v && v.tipo === 'iframe' ? (
         <div class="visor">
           <iframe
-            src={srcVisor}
+            src={ruta(v.src)}
             title={`Visualización: ${d.titulo}`}
             height={v.alto}
             loading="lazy"
             allowfullscreen
           />
+        </div>
+      ) : externo ? (
+        <div class="visor visor-externo" data-src={v!.src} data-alto={v!.alto} data-titulo={`Visualización: ${d.titulo}`}>
+          <div class="aviso-externo">
+            <p>
+              <strong>Esta visualización está alojada en {externo.nombre}.</strong> Al cargarla, tu
+              navegador se conecta a servidores de {externo.empresa}, que reciben tu dirección IP y
+              pueden instalar cookies propias. Este sitio no la carga hasta que lo pidas.
+              <a href={ruta('/privacidad/#contenido-externo')}>Más información</a>.
+            </p>
+            <p class="acciones-externo">
+              <button type="button" class="boton" data-cargar hidden>
+                Cargar la visualización
+              </button>
+              <a href={v!.src} rel="noopener">Abrir en {externo.nombre}</a>
+            </p>
+          </div>
         </div>
       ) : v ? (
         <p class="visor-pendiente">
@@ -67,8 +131,13 @@ const srcVisor = v && v.tipo === 'iframe' ? ruta(v.src) : v?.src;
           <ul class="fuentes">
             {d.fuentes.map((f) => (
               <li>
-                <a href={f.url}>{f.nombre}</a>
-                {f.consultado && <>, consultado el {fecha(f.consultado)}</>}
+                <a href={f.url}>{f.nombre}</a>{[
+                  f.actualizadoFuente && `actualizado por la fuente el ${fecha(f.actualizadoFuente)}`,
+                  f.consultado && `consultado el ${fecha(f.consultado)}`,
+                ]
+                  .filter(Boolean)
+                  .map((t) => `, ${t}`)
+                  .join('')}
               </li>
             ))}
           </ul>
@@ -76,6 +145,33 @@ const srcVisor = v && v.tipo === 'iframe' ? ruta(v.src) : v?.src;
           <p>Fuentes pendientes de documentar.</p>
         )
       }
+      {citasOficiales(d.fuentes).map((c) => <p class="nota-fuentes">{c}.</p>)}
+      <p class="nota-fuentes">
+        Elaboración propia a partir de los datos de las fuentes citadas. Los organismos de origen
+        no participan en esta pieza ni la respaldan. Condiciones de reutilización en el
+        <a href={ruta('/aviso-legal/#datos-de-terceros')}>aviso legal</a>.
+      </p>
     </div>
   </article>
 </Base>
+
+{
+  externo && (
+    <script is:inline>
+      // Carga bajo demanda de insertos de terceros. Sin JavaScript queda el enlace.
+      for (const visor of document.querySelectorAll('.visor-externo')) {
+        const boton = visor.querySelector('[data-cargar]');
+        boton.hidden = false;
+        boton.addEventListener('click', () => {
+          const iframe = document.createElement('iframe');
+          iframe.src = visor.dataset.src;
+          iframe.title = visor.dataset.titulo;
+          iframe.height = visor.dataset.alto;
+          iframe.allowFullscreen = true;
+          visor.replaceChildren(iframe);
+          iframe.focus();
+        });
+      }
+    </script>
+  )
+}

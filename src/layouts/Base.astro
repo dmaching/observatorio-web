@@ -1,22 +1,70 @@
 ---
 import '../styles/global.css';
 import { ruta } from '../lib/piezas';
+import { absoluta, grafoBase, type NodoSchema } from '../lib/seo';
+import { sitio, titular } from '../data/sitio';
+
+interface Miga {
+  nombre: string;
+  href: string;
+}
 
 interface Props {
   titulo: string;
   descripcion: string;
   tipo?: 'website' | 'article';
   noIndexar?: boolean;
+  /** Imagen para redes (ruta dentro de public/). Por defecto, la genérica. */
+  imagen?: { src: string; alt: string };
+  publicado?: Date;
+  actualizado?: Date;
+  /** Ruta de migas de pan sin incluir la portada. Genera BreadcrumbList. */
+  migas?: Miga[];
+  /** Nodos schema.org propios de la página (Article, AboutPage...). */
+  schema?: NodoSchema[];
 }
 
-const { titulo, descripcion, tipo = 'website', noIndexar = false } = Astro.props;
-const nombreSitio = 'Observatorio Económico';
-const tituloCompleto = titulo === nombreSitio ? titulo : `${titulo} | ${nombreSitio}`;
-const canonical = new URL(Astro.url.pathname, Astro.site);
+const {
+  titulo,
+  descripcion,
+  tipo = 'website',
+  noIndexar = false,
+  imagen = {
+    src: '/og-default.png',
+    alt: 'Observatorio Económico: la economía de Canarias y España, contada con datos oficiales',
+  },
+  publicado,
+  actualizado,
+  migas = [],
+  schema = [],
+} = Astro.props;
+
+const tituloCompleto = titulo === sitio.nombre ? titulo : `${titulo} | ${sitio.nombre}`;
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const urlImagen = absoluta(imagen.src, Astro.site!);
 const actual = Astro.url.pathname;
+
+const grafo = grafoBase(Astro.site!, {
+  url: canonical,
+  titulo: tituloCompleto,
+  descripcion,
+  migas: migas.map((m) => ({ nombre: m.nombre, url: absoluta(m.href, Astro.site!) })),
+  extra: schema,
+});
+
+// Verificación de propiedad en Search Console y Bing Webmaster Tools.
+// Se definen como variables del repositorio (ver README), no en el código.
+const verificacionGoogle = import.meta.env.PUBLIC_GOOGLE_SITE_VERIFICATION;
+const verificacionBing = import.meta.env.PUBLIC_BING_SITE_VERIFICATION;
+
 const enlaces = [
   { href: ruta('/'), texto: 'Piezas' },
   { href: ruta('/metodologia/'), texto: 'Metodología' },
+  { href: ruta('/acerca/'), texto: 'Acerca de' },
+];
+const legales = [
+  { href: ruta('/aviso-legal/'), texto: 'Aviso legal' },
+  { href: ruta('/privacidad/'), texto: 'Privacidad y cookies' },
 ];
 ---
 
@@ -28,23 +76,56 @@ const enlaces = [
     <title>{tituloCompleto}</title>
     <meta name="description" content={descripcion} />
     <link rel="canonical" href={canonical} />
-    {noIndexar && <meta name="robots" content="noindex" />}
+    {
+      noIndexar ? (
+        <meta name="robots" content="noindex" />
+      ) : (
+        <meta name="robots" content="index, follow, max-image-preview:large" />
+      )
+    }
+    <meta name="author" content={titular.nombre} />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#f3f5f6" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0f1a21" media="(prefers-color-scheme: dark)" />
+    {verificacionGoogle && <meta name="google-site-verification" content={verificacionGoogle} />}
+    {verificacionBing && <meta name="msvalidate.01" content={verificacionBing} />}
+
     <meta property="og:type" content={tipo} />
-    <meta property="og:site_name" content={nombreSitio} />
+    <meta property="og:site_name" content={sitio.nombre} />
     <meta property="og:locale" content="es_ES" />
     <meta property="og:title" content={titulo} />
     <meta property="og:description" content={descripcion} />
     <meta property="og:url" content={canonical} />
-    <meta name="twitter:card" content="summary" />
+    <meta property="og:image" content={urlImagen} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={imagen.alt} />
+    {publicado && <meta property="article:published_time" content={publicado.toISOString()} />}
+    {actualizado && <meta property="article:modified_time" content={actualizado.toISOString()} />}
+    {tipo === 'article' && <meta property="article:author" content={titular.nombre} />}
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={titulo} />
+    <meta name="twitter:description" content={descripcion} />
+    <meta name="twitter:image" content={urlImagen} />
+    <meta name="twitter:image:alt" content={imagen.alt} />
+
     <link rel="icon" href={ruta('/favicon.svg')} type="image/svg+xml" />
+    <link rel="apple-touch-icon" href={ruta('/apple-touch-icon.png')} />
     <link rel="sitemap" href={ruta('/sitemap-index.xml')} />
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title={`${sitio.nombre}: piezas nuevas`}
+      href={ruta('/rss.xml')}
+    />
+    <script type="application/ld+json" set:html={JSON.stringify(grafo)} />
     <slot name="head" />
   </head>
   <body>
     <a class="saltar" href="#contenido">Saltar al contenido</a>
     <header class="cabecera">
       <div class="envoltorio">
-        <a class="marca" href={ruta('/')}>{nombreSitio}</a>
+        <a class="marca" href={ruta('/')}>{sitio.nombre}</a>
         <nav class="navegacion" aria-label="Principal">
           {
             enlaces.map((e) => (
@@ -56,19 +137,44 @@ const enlaces = [
         </nav>
       </div>
     </header>
+    {
+      migas.length > 0 && (
+        <nav class="envoltorio migas" aria-label="Migas de pan">
+          <ol>
+            <li>
+              <a href={ruta('/')}>Inicio</a>
+            </li>
+            {migas.map((m, i) =>
+              i === migas.length - 1 ? (
+                <li aria-current="page">{m.nombre}</li>
+              ) : (
+                <li>
+                  <a href={m.href}>{m.nombre}</a>
+                </li>
+              ),
+            )}
+          </ol>
+        </nav>
+      )
+    }
     <main id="contenido" class="envoltorio">
       <slot />
     </main>
     <footer class="pie">
       <div class="envoltorio">
         <p>
-          Proyecto personal de Daniel. Datos de fuentes oficiales; cada pieza indica su
-          origen, fecha de consulta y transformaciones.
+          Proyecto personal de {titular.nombre}. Datos de fuentes oficiales; cada pieza indica
+          su origen, fecha de consulta y transformaciones.
         </p>
         <p>
-          Código de los datos:
-          <a href="https://github.com/dmaching/pipelines-indicadores">pipelines-indicadores</a>.
+          Textos y gráficos bajo licencia <a href={sitio.licencia.url} rel="license">CC BY 4.0</a>.
+          Código: <a href={sitio.repositorios.web}>observatorio-web</a> y
+          <a href={sitio.repositorios.datos}>pipelines-indicadores</a>.
         </p>
+        <nav aria-label="Información legal" class="pie-legal">
+          {legales.map((e) => <a href={e.href}>{e.texto}</a>)}
+          <a href={ruta('/rss.xml')}>RSS</a>
+        </nav>
       </div>
     </footer>
   </body>

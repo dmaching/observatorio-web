@@ -1,0 +1,20 @@
+---
+// GitHub Pages sirve 404.html para cualquier ruta que no exista.
+import Base from '../layouts/Base.astro';
+import { ruta } from '../lib/piezas';
+---
+
+<Base
+  titulo="Página no encontrada"
+  descripcion="La dirección solicitada no existe en el Observatorio Económico. Desde la portada se accede a todas las piezas publicadas."
+  noIndexar
+>
+  <div class="prosa ficha-cabecera">
+    <h1>Página no encontrada</h1>
+    <p>
+      La dirección no existe o ha cambiado. Puedes volver a la <a href={ruta('/')}>portada</a>,
+      donde están todas las piezas publicadas, o consultar la
+      <a href={ruta('/metodologia/')}>metodología</a>.
+    </p>
+  </div>
+</Base>

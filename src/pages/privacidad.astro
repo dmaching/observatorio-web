@@ -1,0 +1,113 @@
+---
+import Base from '../layouts/Base.astro';
+import Contacto from '../components/Contacto.astro';
+import { ruta, fecha } from '../lib/piezas';
+import { sitio, titular } from '../data/sitio';
+
+const revisado = new Date(sitio.textosLegalesRevisados);
+---
+
+<Base
+  titulo="Privacidad y cookies"
+  descripcion="Qué datos personales se tratan al visitar el Observatorio Económico, quién los trata y con qué fin. El sitio no usa cookies, analítica ni formularios."
+  migas={[{ nombre: 'Privacidad y cookies', href: '/privacidad/' }]}
+>
+  <div class="prosa ficha-cabecera">
+    <h1>Privacidad y cookies</h1>
+    <p class="nota-revision">
+      Última revisión: <time datetime={sitio.textosLegalesRevisados}>{fecha(revisado)}</time>.
+    </p>
+
+    <h2 id="resumen">En resumen</h2>
+    <ul>
+      <li>Este sitio no instala cookies ni guarda nada en tu navegador.</li>
+      <li>No hay analítica de visitas, publicidad, formularios ni registro de usuarios.</li>
+      <li>
+        No carga recursos de terceros (fuentes tipográficas, scripts, vídeos) salvo los dashboards
+        externos que tú decidas cargar.
+      </li>
+      <li>
+        El servicio de alojamiento registra, como cualquier servidor web, datos técnicos de cada
+        visita. El titular del sitio no tiene acceso a ellos.
+      </li>
+    </ul>
+
+    <h2 id="responsable">Responsable</h2>
+    <p>
+      {titular.nombre}, titular de {sitio.nombre}. Contacto: <Contacto />.
+    </p>
+
+    <h2 id="alojamiento">Registros técnicos del alojamiento</h2>
+    <p>
+      El sitio se aloja en GitHub Pages, un servicio de GitHub, Inc. Al visitarlo, tu navegador
+      envía a sus servidores tu dirección IP y datos técnicos de la petición (página solicitada,
+      fecha y hora, navegador). GitHub los registra para mantener la seguridad e integridad del
+      servicio, según su
+      <a href="https://docs.github.com/es/site-policy/privacy-policies/github-general-privacy-statement">declaración de privacidad</a>.
+      GitHub trata datos en Estados Unidos y ampara esas transferencias en el Marco de Privacidad
+      de Datos UE-EE. UU. y en cláusulas contractuales tipo de la Comisión Europea.
+    </p>
+    <p>
+      El titular no recibe ni consulta esos registros, no obtiene estadísticas de visitas y no
+      puede identificarte a partir de ellos. Para ejercer tus derechos sobre esos registros, el
+      interlocutor es GitHub.
+    </p>
+
+    <h2 id="correo">Si me escribes</h2>
+    <p>
+      Si escribes a la dirección de contacto, trataré tu nombre, tu dirección de correo y lo que
+      cuentes en el mensaje solo para responderte. La base jurídica es el interés legítimo en
+      atender tu consulta (art. 6.1.f del RGPD) y, si ejerces tus derechos de protección de datos,
+      el cumplimiento de una obligación legal (art. 6.1.c). Los mensajes se conservan mientras
+      dure la conversación y, como máximo, un año después; las solicitudes de derechos, durante
+      el plazo en que puedan exigirse responsabilidades. No se ceden a nadie ni se usan para
+      enviarte comunicaciones. El proveedor del buzón de correo los almacena como encargado del
+      tratamiento.
+    </p>
+
+    <h2 id="contenido-externo">Dashboards de Tableau Public y Power BI</h2>
+    <p>
+      Algunas piezas pueden mostrar visualizaciones alojadas en Tableau Public (Salesforce) o en
+      Power BI (Microsoft). No se cargan al abrir la página: se muestra un aviso con un botón y
+      solo se conectan a esos servicios si pulsas «Cargar la visualización». A partir de ese
+      momento, el proveedor recibe tu dirección IP y puede instalar cookies propias, bajo su
+      responsabilidad y según su política:
+      <a href="https://www.salesforce.com/es/company/privacy/">Salesforce</a> y
+      <a href="https://privacy.microsoft.com/es-es/privacystatement">Microsoft</a>. Siempre tienes
+      también la opción de abrir la visualización directamente en el sitio del proveedor.
+    </p>
+    <p>
+      Los dashboards propios, que se sirven desde este mismo sitio, no cargan recursos de
+      terceros.
+    </p>
+
+    <h2 id="cookies">Cookies</h2>
+    <p>
+      Este sitio no utiliza cookies ni tecnologías similares (almacenamiento local, píxeles,
+      huellas del navegador). Por eso no muestra un banner de consentimiento: el artículo 22.2 de
+      la LSSI-CE solo lo exige cuando se instalan cookies que no son estrictamente necesarias. Las
+      únicas cookies que podrías recibir al navegar por aquí son las de los dashboards externos
+      descritos arriba, y solo después de pedir que se carguen. Puedes bloquearlas o borrarlas
+      desde la configuración de tu navegador.
+    </p>
+
+    <h2 id="derechos">Tus derechos</h2>
+    <p>
+      Puedes ejercer tus derechos de acceso, rectificación, supresión, oposición, limitación del
+      tratamiento y portabilidad escribiendo a <Contacto />. Si consideras que no se han atendido
+      correctamente, puedes reclamar ante la
+      <a href="https://www.aepd.es/">Agencia Española de Protección de Datos</a>.
+    </p>
+    <p>
+      No se toman decisiones automatizadas ni se elaboran perfiles con datos de quienes visitan el
+      sitio.
+    </p>
+
+    <h2 id="cambios">Cambios en esta política</h2>
+    <p>
+      Si el sitio incorporara analítica, formularios u otros servicios que traten datos, esta
+      página se actualizará antes de activarlos, indicando la fecha de revisión. Las condiciones de
+      uso están en el <a href={ruta('/aviso-legal/')}>aviso legal</a>.
+    </p>
+  </div>
+</Base>

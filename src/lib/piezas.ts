@@ -27,3 +27,25 @@ export const nombreHerramienta: Record<Pieza['data']['herramienta'], string> = {
   powerbi: 'Power BI',
   otra: 'Otro formato',
 };
+
+/**
+ * Fórmulas de cita que exigen las condiciones de reutilización de cada organismo
+ * (aviso legal del INE y del ISTAC, revisados el 14/12/2026). Se eligen según el
+ * dominio de las fuentes de la pieza. Las piezas son elaboraciones propias, así
+ * que se usa la variante para datos tratados.
+ */
+const citas: { dominio: RegExp; texto: string }[] = [
+  {
+    dominio: /(^|\.)ine\.es$/,
+    texto: 'Elaboración propia con datos extraídos del sitio web del INE: www.ine.es',
+  },
+  {
+    dominio: /(^|\.)gobiernodecanarias\.org$|(^|\.)istac\.es$/,
+    texto: 'Fuente: Instituto Canario de Estadística (ISTAC)',
+  },
+];
+
+export function citasOficiales(fuentes: Pieza['data']['fuentes']): string[] {
+  const hosts = fuentes.map((f) => new URL(f.url).hostname);
+  return citas.filter((c) => hosts.some((h) => c.dominio.test(h))).map((c) => c.texto);
+}

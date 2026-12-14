@@ -1,0 +1,65 @@
+---
+import Base from '../layouts/Base.astro';
+import Contacto from '../components/Contacto.astro';
+import { ruta } from '../lib/piezas';
+import { idAutor, idSitio } from '../lib/seo';
+import { sitio, titular } from '../data/sitio';
+
+const url = new URL(Astro.url.pathname, Astro.site).href;
+const descripcion =
+  'Quién hace el Observatorio Económico, con qué propósito y cómo se trabajan los datos oficiales del INE y del ISTAC que se publican.';
+---
+
+<Base
+  titulo="Acerca de"
+  descripcion={descripcion}
+  migas={[{ nombre: 'Acerca de', href: '/acerca/' }]}
+  schema={[
+    {
+      '@type': 'AboutPage',
+      '@id': url,
+      url,
+      name: `Acerca de | ${sitio.nombre}`,
+      description: descripcion,
+      inLanguage: sitio.idioma,
+      isPartOf: { '@id': idSitio(Astro.site!) },
+      mainEntity: { '@id': idAutor(Astro.site!) },
+    },
+  ]}
+>
+  <div class="prosa ficha-cabecera">
+    <h1>Acerca de</h1>
+    <p>
+      {sitio.nombre} es un proyecto personal de {titular.nombre}. {titular.descripcion} Nace para
+      responder con datos oficiales a preguntas concretas sobre la economía de Canarias y de
+      España: vivienda, salarios, pensiones, turismo, población e inversión pública.
+    </p>
+
+    <h2>Cómo se trabaja</h2>
+    <p>
+      Los datos se descargan de fuentes oficiales, principalmente el INE y el ISTAC, con un código
+      público que conserva cada descarga original, su fecha y sus metadatos. Cada pieza explica qué
+      mide, sus unidades, su periodo, sus fuentes y sus limitaciones. Los criterios comunes están
+      en la <a href={ruta('/metodologia/')}>metodología</a>.
+    </p>
+
+    <h2>Independencia</h2>
+    <p>
+      El proyecto no tiene publicidad, patrocinadores ni ingresos, y no está vinculado a ningún
+      organismo público, partido o empresa. Las conclusiones son del autor.
+    </p>
+
+    <h2>Contacto y correcciones</h2>
+    <p>
+      Para avisar de un error, proponer una pregunta o cualquier otra consulta: <Contacto />.
+      El código está en <a href={sitio.repositorios.web}>GitHub</a>.
+    </p>
+
+    <h2>Cómo citar</h2>
+    <p>
+      Los contenidos propios se publican bajo licencia
+      <a href={sitio.licencia.url} rel="license">CC BY 4.0</a>. Para citarlos basta con indicar el
+      autor, el título de la pieza, {sitio.nombre} y el enlace.
+    </p>
+  </div>
+</Base>

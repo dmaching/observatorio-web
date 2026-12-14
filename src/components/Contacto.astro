@@ -1,0 +1,15 @@
+---
+// Enlace de contacto del titular. Si falta el correo en src/data/sitio.ts se
+// muestra un aviso marcado con data-pendiente-legal, y scripts/check-seo.mjs
+// impide publicar en main mientras exista.
+import { titular } from '../data/sitio';
+const email = titular.email.trim();
+---
+
+{
+  email ? (
+    <a href={`mailto:${email}`}>{email}</a>
+  ) : (
+    <span data-pendiente-legal>[correo de contacto pendiente de publicar]</span>
+  )
+}
