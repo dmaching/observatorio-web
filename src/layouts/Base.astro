@@ -52,6 +52,25 @@ const grafo = grafoBase(Astro.site!, {
   extra: schema,
 });
 
+// Política de seguridad de contenidos. GitHub Pages no permite cabeceras HTTP, así
+// que va como <meta> (no admite frame-ancestors ni report-uri). Solo se permite el
+// propio sitio, salvo los iframes de Tableau Public y Power BI, que además solo se
+// crean cuando el visitante lo pide. Sin scripts ni estilos en línea: el JSON-LD no
+// se ejecuta y no le afecta.
+const csp = [
+  "default-src 'self'",
+  "script-src 'self'",
+  "style-src 'self'",
+  "img-src 'self' data:",
+  "font-src 'self'",
+  "connect-src 'self'",
+  "frame-src 'self' https://public.tableau.com https://app.powerbi.com",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  'upgrade-insecure-requests',
+].join('; ');
+
 // Verificación de propiedad en Search Console y Bing Webmaster Tools.
 // Se definen como variables del repositorio (ver README), no en el código.
 const verificacionGoogle = import.meta.env.PUBLIC_GOOGLE_SITE_VERIFICATION;
@@ -72,6 +91,8 @@ const legales = [
 <html lang="es">
   <head>
     <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content={csp} />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{tituloCompleto}</title>
     <meta name="description" content={descripcion} />
@@ -109,8 +130,10 @@ const legales = [
     <meta name="twitter:image" content={urlImagen} />
     <meta name="twitter:image:alt" content={imagen.alt} />
 
+    <link rel="icon" href={ruta('/favicon.ico')} sizes="48x48" />
     <link rel="icon" href={ruta('/favicon.svg')} type="image/svg+xml" />
     <link rel="apple-touch-icon" href={ruta('/apple-touch-icon.png')} />
+    <link rel="manifest" href={ruta('/site.webmanifest')} />
     <link rel="sitemap" href={ruta('/sitemap-index.xml')} />
     <link
       rel="alternate"
@@ -168,7 +191,7 @@ const legales = [
         </p>
         <p>
           Textos y gráficos bajo licencia <a href={sitio.licencia.url} rel="license">CC BY 4.0</a>.
-          Código: <a href={sitio.repositorios.web}>observatorio-web</a> y
+          Código (MIT): <a href={sitio.repositorios.web}>observatorio-web</a> y
           <a href={sitio.repositorios.datos}>pipelines-indicadores</a>.
         </p>
         <nav aria-label="Información legal" class="pie-legal">

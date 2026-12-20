@@ -27,6 +27,9 @@ export default defineConfig({
   site,
   base,
   trailingSlash: 'always',
+  // Todo el CSS en archivos: la política de seguridad de contenidos no permite
+  // estilos en línea (ver src/layouts/Base.astro).
+  build: { inlineStylesheets: 'never' },
   integrations: [
     sitemap({
       filter: (pagina) => !pagina.includes('/404'),

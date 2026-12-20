@@ -24,8 +24,8 @@ const y = (lat: number) => (29.45 - lat) * 100;
       Posición aproximada de las islas Canarias, de El Hierro a La Graciosa
     </title>
     {
-      islas.map((isla, i) => (
-        <g style={`--i: ${i}`}>
+      islas.map((isla) => (
+        <g>
           <circle class="halo" cx={x(isla.lon)} cy={y(isla.lat)} r="14" />
           <circle class="isla" cx={x(isla.lon)} cy={y(isla.lat)} r="5" />
           <text x={x(isla.lon) + isla.dx} y={y(isla.lat) + isla.dy} text-anchor={isla.ancla}>

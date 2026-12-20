@@ -49,6 +49,10 @@ const piezas = defineCollection({
         }),
       )
       .default([]),
+    // Fe de erratas: qué se corrigió y cuándo. Se muestra al final de la pieza.
+    correcciones: z
+      .array(z.object({ fecha: z.coerce.date(), texto: z.string() }))
+      .default([]),
     publicado: z.coerce.date().optional(),
     actualizado: z.coerce.date().optional(),
     // Los borradores se ven con `npm run dev` y no se publican en el build.

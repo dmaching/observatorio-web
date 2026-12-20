@@ -1,7 +1,8 @@
 # Integración y despliegue continuos de observatorio-web en GitHub Pages.
 #
 # - Pull request: comprueba tipos, compila con la URL de producción y revisa
-#   enlaces internos, privacidad (nada de terceros) y SEO. No publica nada.
+#   enlaces internos, privacidad (nada de terceros), SEO, accesibilidad (axe) y
+#   Lighthouse. No publica nada.
 # - Push a main: lo mismo y, si todo pasa, publica en GitHub Pages.
 # - repository_dispatch (datos-actualizados): reservado para que los pipelines
 #   pidan una recompilación cuando haya datos nuevos para los dashboards.
@@ -67,6 +68,35 @@ jobs:
             estricto="--estricto"
           fi
           node scripts/check-seo.mjs dist "${SITE_URL}${BASE_PATH}" $estricto
+      - name: Accesibilidad (axe, WCAG 2.2 A/AA) y errores de consola
+        # Usa el Chrome preinstalado en los runners de GitHub.
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
+        run: node scripts/check-a11y.mjs dist "$BASE_PATH"
+      - name: Lighthouse (rendimiento, accesibilidad, buenas prácticas, SEO)
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
+        run: |
+          node scripts/servir.mjs dist "$BASE_PATH" 4400 &
+          base="http://127.0.0.1:4400${BASE_PATH%/}"
+          urls=("$base/" "$base/metodologia/" "$base/acerca/" "$base/aviso-legal/")
+          if [ -d dist/piezas ]; then
+            for d in dist/piezas/*/; do urls+=("$base/piezas/$(basename "$d")/"); done
+          fi
+          args=()
+          for u in "${urls[@]}"; do args+=("--collect.url=$u"); done
+          npx --yes @lhci/cli@0.15.1 autorun "${args[@]}"
+      - name: Puntuaciones de Lighthouse
+        if: always()
+        run: |
+          [ -d .lighthouseci ] || exit 0
+          node -e '
+            const fs = require("fs");
+            const filas = fs.readdirSync(".lighthouseci").filter((f) => f.startsWith("lhr-") && f.endsWith(".json"))
+              .map((f) => JSON.parse(fs.readFileSync(".lighthouseci/" + f)))
+              .map((r) => "| " + new URL(r.finalUrl).pathname + " | " + Object.values(r.categories).map((c) => Math.round(c.score * 100)).join(" | ") + " |");
+            console.log(["### Lighthouse (móvil)", "| Página | Rendimiento | Accesibilidad | Buenas prácticas | SEO |", "|---|---|---|---|---|", ...filas].join("\n"));
+          ' >> "$GITHUB_STEP_SUMMARY"
       - name: Resumen
         run: |
           {
@@ -80,6 +110,8 @@ jobs:
         uses: actions/upload-pages-artifact@v5
         with:
           path: dist
+          # Para publicar .well-known/security.txt (los archivos ocultos se excluyen por defecto).
+          include-hidden-files: true
 
   deploy:
     name: Publicar en GitHub Pages
