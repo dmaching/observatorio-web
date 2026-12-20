@@ -1,0 +1,16 @@
+{
+  "name": "Observatorio Económico",
+  "short_name": "Observatorio",
+  "description": "Visualizaciones sobre la economía de Canarias y España con datos oficiales.",
+  "lang": "es-ES",
+  "start_url": "./",
+  "scope": "./",
+  "display": "browser",
+  "background_color": "#f3f5f6",
+  "theme_color": "#1d5c7a",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

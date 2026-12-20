@@ -146,6 +146,22 @@ const externo = v && (v.tipo === 'tableau' || v.tipo === 'powerbi') ? proveedore
         )
       }
       {citasOficiales(d.fuentes).map((c) => <p class="nota-fuentes">{c}.</p>)}
+      {
+        d.correcciones.length > 0 && (
+          <>
+            <h2 id="correcciones">Correcciones</h2>
+            <ul class="correcciones">
+              {[...d.correcciones]
+                .sort((a, b) => b.fecha.getTime() - a.fecha.getTime())
+                .map((c) => (
+                  <li>
+                    <time datetime={c.fecha.toISOString()}>{fecha(c.fecha)}</time>: {c.texto}
+                  </li>
+                ))}
+            </ul>
+          </>
+        )
+      }
       <p class="nota-fuentes">
         Elaboración propia a partir de los datos de las fuentes citadas. Los organismos de origen
         no participan en esta pieza ni la respaldan. Condiciones de reutilización en el
@@ -156,22 +172,7 @@ const externo = v && (v.tipo === 'tableau' || v.tipo === 'powerbi') ? proveedore
 </Base>
 
 {
-  externo && (
-    <script is:inline>
-      // Carga bajo demanda de insertos de terceros. Sin JavaScript queda el enlace.
-      for (const visor of document.querySelectorAll('.visor-externo')) {
-        const boton = visor.querySelector('[data-cargar]');
-        boton.hidden = false;
-        boton.addEventListener('click', () => {
-          const iframe = document.createElement('iframe');
-          iframe.src = visor.dataset.src;
-          iframe.title = visor.dataset.titulo;
-          iframe.height = visor.dataset.alto;
-          iframe.allowFullscreen = true;
-          visor.replaceChildren(iframe);
-          iframe.focus();
-        });
-      }
-    </script>
-  )
+  /* Carga bajo demanda de insertos de terceros. Script en archivo aparte para que la
+     política de seguridad de contenidos no tenga que permitir scripts en línea. */
+  externo && <script is:inline src={ruta('/js/insertos.js')} defer />
 }

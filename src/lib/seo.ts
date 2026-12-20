@@ -100,6 +100,15 @@ export function articuloPieza(pieza: Pieza, url: string, site: URL): NodoSchema 
     spatialCoverage: d.territorio,
     // temporalCoverage exige formato ISO 8601 y `periodo` es texto libre: se omite.
     license: sitio.licencia.url,
+    ...(d.correcciones.length
+      ? {
+          correction: d.correcciones.map((c) => ({
+            '@type': 'CorrectionComment',
+            datePublished: c.fecha.toISOString(),
+            text: c.texto,
+          })),
+        }
+      : {}),
     isBasedOn: d.fuentes.map((f) => ({
       '@type': 'Dataset',
       name: f.nombre,

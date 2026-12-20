@@ -226,6 +226,17 @@ a:hover {
   color: var(--tenue);
 }
 
+/* Retardo escalonado por isla. Con nth-child y no con style="--i" para que la
+   política de seguridad de contenidos no tenga que permitir estilos en línea. */
+.archipielago g:nth-child(2) { --i: 0; }
+.archipielago g:nth-child(3) { --i: 1; }
+.archipielago g:nth-child(4) { --i: 2; }
+.archipielago g:nth-child(5) { --i: 3; }
+.archipielago g:nth-child(6) { --i: 4; }
+.archipielago g:nth-child(7) { --i: 5; }
+.archipielago g:nth-child(8) { --i: 6; }
+.archipielago g:nth-child(9) { --i: 7; }
+
 @media (prefers-reduced-motion: no-preference) {
   .archipielago .isla {
     animation: aparecer 600ms ease-out both;
@@ -513,5 +524,17 @@ a:hover {
 }
 [data-pendiente-legal] {
   color: var(--lava);
+  font-weight: 600;
+}
+
+.enlace-metodologia {
+  margin-top: 1.25rem;
+}
+
+/* Fe de erratas */
+.correcciones {
+  padding-left: 1.2rem;
+}
+.correcciones time {
   font-weight: 600;
 }

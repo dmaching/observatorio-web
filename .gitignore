@@ -5,3 +5,6 @@ dist/
 .env.*
 !.env.example
 .DS_Store
+
+# Informes de Lighthouse CI
+.lighthouseci/

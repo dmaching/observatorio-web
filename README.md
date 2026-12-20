@@ -44,6 +44,9 @@ npm run preview  # sirve dist/ para revisarlo
    ```yaml
    conclusiones:
      - Frase que resume el hallazgo principal, con cifras y unidades.
+   correcciones: # solo si se corrige algo ya publicado
+     - fecha: 2027-01-15
+       texto: Qué se corrigió y por qué.
    visualizacion:
      tipo: iframe
      src: /dashboards/<nombre>/
@@ -97,6 +100,14 @@ de todas las páginas. Revisadas el 14/12/2026 frente a LSSI-CE (arts. 10 y 22.2
 (art. 13) y las condiciones de reutilización del INE y del ISTAC. No sustituyen el
 consejo de un abogado.
 
+- **Seguridad**: GitHub Pages no permite cabeceras HTTP, así que la política de
+  seguridad de contenidos y `referrer` van como `<meta>` en `src/layouts/Base.astro`.
+  Solo admite recursos del propio sitio e iframes de Tableau Public y Power BI: nada de
+  scripts ni estilos en línea (tampoco atributos `style=`). `/.well-known/security.txt`
+  (RFC 9116) se genera en cada compilación.
+- **Licencias**: código bajo MIT (`LICENSE`); textos, gráficos y dashboards bajo CC BY 4.0.
+- **Correcciones**: el campo `correcciones` (fecha y texto) de cada pieza se muestra
+  como fe de erratas al final y en los datos estructurados.
 - **Datos del titular**: solo en `src/data/sitio.ts`. Con el correo vacío, las páginas
   muestran un aviso en rojo y el CI de `main` no publica.
 - **Sin cookies ni banner**: el sitio no instala cookies, no tiene analítica, formularios
@@ -133,6 +144,16 @@ consejo de un abogado.
 6. `scripts/check-seo.mjs`: título, descripción, canonical, `og:image`, un solo `h1`,
    JSON-LD válido, sin títulos ni descripciones repetidos y sin `noindex` (salvo la 404).
    En `main` también exige los datos de contacto del titular.
+7. `scripts/check-a11y.mjs`: axe-core (WCAG 2.0, 2.1 y 2.2, A y AA) en todas las
+   páginas, en escritorio y en móvil, más errores de consola y bloqueos de la política
+   de seguridad de contenidos.
+8. Lighthouse CI (`lighthouserc.json`) en móvil: accesibilidad 95 o más, buenas
+   prácticas y SEO 90 o más, CLS 0,1 o menos; rendimiento por debajo de 90 solo avisa.
+   Las puntuaciones salen en el resumen del run.
+
+Además, `.github/workflows/enlaces.yml` revisa cada lunes los enlaces externos con
+`scripts/check-enlaces-externos.mjs`: un 404 o un dominio inexistente hacen fallar el
+run (GitHub avisa por correo); los bloqueos a robots quedan como aviso.
 
 En `main`, si todo pasa, se publica en GitHub Pages. Los pull requests no publican.
 
@@ -154,6 +175,8 @@ $env:SITE_URL = 'https://dmaching.github.io'; $env:BASE_PATH = '/observatorio-we
 npm run build; node scripts/check-links.mjs dist /observatorio-web
 node scripts/check-privacidad.mjs dist
 node scripts/check-seo.mjs dist https://dmaching.github.io/observatorio-web/
+$env:CHROME_PATH = 'C:\Program Files\Google\Chrome\Application\chrome.exe'
+node scripts/check-a11y.mjs dist /observatorio-web
 ```
 
 `package.json` fija `@astrojs/astro2tsx` en 0.1.5 (`overrides`): la 0.1.6 (7/12/2026)
