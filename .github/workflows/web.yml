@@ -79,12 +79,13 @@ jobs:
         run: |
           node scripts/servir.mjs dist "$BASE_PATH" 4400 &
           base="http://127.0.0.1:4400${BASE_PATH%/}"
-          npx --yes @lhci/cli@0.15.1 autorun \
-            --collect.url="$base/" \
-            --collect.url="$base/metodologia/" \
-            --collect.url="$base/acerca/" \
-            --collect.url="$base/aviso-legal/" \
-            $(find dist/piezas -mindepth 1 -maxdepth 1 -type d -printf "--collect.url=$base/piezas/%f/ " 2>/dev/null)
+          urls=("$base/" "$base/metodologia/" "$base/acerca/" "$base/aviso-legal/")
+          if [ -d dist/piezas ]; then
+            for d in dist/piezas/*/; do urls+=("$base/piezas/$(basename "$d")/"); done
+          fi
+          args=()
+          for u in "${urls[@]}"; do args+=("--collect.url=$u"); done
+          npx --yes @lhci/cli@0.15.1 autorun "${args[@]}"
       - name: Puntuaciones de Lighthouse
         if: always()
         run: |
