@@ -35,7 +35,7 @@ const problems = new Set();
 let checked = 0;
 
 for (const file of htmlFiles(dist)) {
-  const pageUrl = new URL(relative(dist, file).replaceAll('\\', '/'), 'http://sitio/');
+  const pageUrl = new URL(base + relative(dist, file).replaceAll('\\', '/'), 'http://sitio');
   for (const [, raw] of readFileSync(file, 'utf8').matchAll(attr)) {
     for (const value of raw.split(',').map((part) => part.trim().split(/\s+/)[0])) {
       if (!value || /^(?:[a-z][a-z0-9+.-]*:|\/\/|#)/i.test(value)) continue; // externo, mailto:, ancla

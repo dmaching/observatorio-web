@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, indexifembedded">
+<title>¿Compensa ganar más que el salario mínimo?</title>
+<link rel="icon" href="../../favicon.svg">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<main>
+<h1>Lo que te queda de cada 1.000 € extra sobre el salario mínimo</h1>
+<p class="sub">Euros netos tras IRPF y cotización del trabajador, en euros de 2026. Cada fila es un tramo de salario bruto, en euros por encima del salario mínimo de ese año.</p>
+<p class="leyenda"><span class="gris">2016</span><span class="azul">2026</span></p>
+<ol class="barras">
+{{BARRAS_1}}
+</ol>
+
+<h2>Dos cambios posibles sobre las reglas de 2026</h2>
+<p class="sub">Lo que quedaría de los mismos 1.000 € en cada caso. Son escenarios ilustrativos, no propuestas en trámite.</p>
+<p class="leyenda"><span class="azul">Reglas de 2026</span><span class="claro">Tramos y mínimos subidos con la inflación</span><span class="borde">Rebajas retiradas más despacio</span></p>
+<ol class="barras">
+{{BARRAS_2}}
+</ol>
+
+<h2>IRPF pagado sobre todo el salario, 2007-2026</h2>
+<p class="sub">Porcentaje del salario bruto. Cada línea es un mismo poder adquisitivo, en euros de 2026.</p>
+<div role="img" aria-label="{{RESUMEN}}">{{LINEAS}}</div>
+
+<p class="nota">Persona soltera, sin hijos ni otras rentas. Tarifa estatal más una autonómica equivalente. IPC de 2026 provisional. Elaboración propia.
+Datos: <a href="neto-por-cada-1000-euros.csv">neto por cada 1.000 €</a>, <a href="tipo-medio-2007-2026.csv">tipo medio</a>. Cálculo: <a href="modelo.py">modelo en Python</a>.</p>
+</main>
+</body>
+</html>
