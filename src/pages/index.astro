@@ -2,10 +2,17 @@
 import Base from '../layouts/Base.astro';
 import Archipielago from '../components/Archipielago.astro';
 import ListaPiezas from '../components/ListaPiezas.astro';
-import { piezasVisibles, ruta } from '../lib/piezas';
+import { piezasDe, ruta, seccionesVisibles } from '../lib/piezas';
 import { preguntas } from '../data/preguntas';
 
-const piezas = await piezasVisibles();
+// Portada: las últimas piezas de cada sección; la lista completa está en su página.
+const ULTIMAS = 5;
+const grupos = await Promise.all(
+  (await seccionesVisibles()).map(async (seccion) => ({
+    seccion,
+    piezas: await piezasDe(seccion.id),
+  })),
+);
 ---
 
 <Base
@@ -24,11 +31,20 @@ const piezas = await piezasVisibles();
     <Archipielago />
   </section>
 
-  <section class="seccion" aria-labelledby="titulo-piezas">
-    <h2 id="titulo-piezas">Piezas</h2>
-    <p class="entradilla">Dashboards y gráficos publicados, del más reciente al más antiguo.</p>
-    <ListaPiezas piezas={piezas} />
-  </section>
+  {
+    grupos.map(({ seccion, piezas }) => (
+      <section class="seccion" aria-labelledby={`titulo-${seccion.id}`}>
+        <h2 id={`titulo-${seccion.id}`}>{seccion.nombre}</h2>
+        <p class="entradilla">{seccion.entradilla}</p>
+        <ListaPiezas piezas={piezas.slice(0, ULTIMAS)} />
+        {piezas.length > ULTIMAS && (
+          <p class="enlace-seccion">
+            <a href={ruta(`/${seccion.id}/`)}>Ver las {piezas.length} piezas de {seccion.nombre}</a>
+          </p>
+        )}
+      </section>
+    ))
+  }
 
   <section class="seccion" aria-labelledby="titulo-preguntas">
     <h2 id="titulo-preguntas">Preguntas abiertas</h2>

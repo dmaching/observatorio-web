@@ -1,5 +1,9 @@
 ---
 import Base from '../layouts/Base.astro';
+import { seccionesVisibles } from '../lib/piezas';
+import { seccionPorId } from '../data/secciones';
+
+const hayMercados = (await seccionesVisibles()).some((s) => s.id === 'mercados');
 ---
 
 <Base
@@ -22,6 +26,15 @@ import Base from '../layouts/Base.astro';
       sin rastro a la anterior. El código de descarga es público en
       <a href="https://github.com/dmaching/pipelines-indicadores">pipelines-indicadores</a>.
     </p>
+
+    {
+      hayMercados && (
+        <>
+          <h2>Datos de mercados</h2>
+          <p>{seccionPorId('mercados').fuentes}</p>
+        </>
+      )
+    }
 
     <h2>Valores nominales y reales</h2>
     <p>

@@ -1,4 +1,5 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
+import { secciones, type IdSeccion, type Seccion } from '../data/secciones';
 
 export type Pieza = CollectionEntry<'piezas'>;
 
@@ -10,6 +11,16 @@ export async function piezasVisibles(): Promise<Pieza[]> {
   return todas.sort(
     (a, b) => (b.data.publicado?.getTime() ?? 0) - (a.data.publicado?.getTime() ?? 0),
   );
+}
+
+export async function piezasDe(seccion: IdSeccion): Promise<Pieza[]> {
+  return (await piezasVisibles()).filter((p) => p.data.seccion === seccion);
+}
+
+/** Secciones con alguna pieza visible, más las que se muestran siempre. */
+export async function seccionesVisibles(): Promise<Seccion[]> {
+  const conPiezas = new Set((await piezasVisibles()).map((p) => p.data.seccion));
+  return secciones.filter((s) => s.siempreVisible || conPiezas.has(s.id));
 }
 
 /** Antepone la ruta base para que el sitio funcione también en una subruta. */
