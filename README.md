@@ -60,6 +60,16 @@ npm run preview  # sirve dist/ para revisarlo
 La información esencial de cada gráfico tiene que estar también en el texto de la ficha,
 no solo en tooltips.
 
+## Secciones
+
+El sitio tiene dos secciones, definidas en `src/data/secciones.ts`: Economía (`/economia/`)
+y Mercados (`/mercados/`). Cada pieza declara la suya con `seccion: economia` o
+`seccion: mercados`; sin ese campo el build falla. La URL de la pieza no incluye la
+sección, para que no cambie si se reclasifica.
+
+Mercados no aparece en ningún sitio (menú, portada, sitemap, textos) hasta que tenga una
+pieza con `borrador: false`. En `npm run dev` se ve siempre que haya un borrador.
+
 ## SEO
 
 Cada página lleva título y descripción propios, URL canónica, Open Graph y tarjeta de X

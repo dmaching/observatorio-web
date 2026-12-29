@@ -1,5 +1,6 @@
 import { defineCollection, z } from 'astro:content';
 import { glob } from 'astro/loaders';
+import { idsSeccion } from './data/secciones';
 
 // Cada pieza es un archivo Markdown en src/content/piezas/.
 // El frontmatter recoge el "contrato mínimo" del proyecto: pregunta,
@@ -12,6 +13,8 @@ const piezas = defineCollection({
     // caracteres; por debajo de 50 se queda corto para el fragmento de resultados.
     descripcion: z.string().min(50).max(160),
     pregunta: z.string(),
+    // Obligatoria: decide el menú, las migas de pan y la página donde se lista.
+    seccion: z.enum(idsSeccion),
     territorio: z.string(),
     periodo: z.string(),
     temas: z.array(z.string()).default([]),

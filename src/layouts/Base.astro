@@ -1,6 +1,6 @@
 ---
 import '../styles/global.css';
-import { ruta } from '../lib/piezas';
+import { ruta, seccionesVisibles } from '../lib/piezas';
 import { absoluta, grafoBase, type NodoSchema } from '../lib/seo';
 import { sitio, titular } from '../data/sitio';
 
@@ -76,8 +76,9 @@ const csp = [
 const verificacionGoogle = import.meta.env.PUBLIC_GOOGLE_SITE_VERIFICATION;
 const verificacionBing = import.meta.env.PUBLIC_BING_SITE_VERIFICATION;
 
+const visibles = await seccionesVisibles();
 const enlaces = [
-  { href: ruta('/'), texto: 'Piezas' },
+  ...visibles.map((s) => ({ href: ruta(`/${s.id}/`), texto: s.nombre })),
   { href: ruta('/metodologia/'), texto: 'Metodología' },
   { href: ruta('/acerca/'), texto: 'Acerca de' },
 ];
@@ -172,7 +173,7 @@ const legales = [
                 <li aria-current="page">{m.nombre}</li>
               ) : (
                 <li>
-                  <a href={m.href}>{m.nombre}</a>
+                  <a href={ruta(m.href)}>{m.nombre}</a>
                 </li>
               ),
             )}
@@ -186,8 +187,11 @@ const legales = [
     <footer class="pie">
       <div class="envoltorio">
         <p>
-          Proyecto personal de {titular.nombre}. Datos de fuentes oficiales; cada pieza indica
-          su origen, fecha de consulta y transformaciones.
+          Proyecto personal de {titular.nombre}. {
+            visibles.some((s) => s.id === 'mercados')
+              ? 'Datos económicos de fuentes oficiales y precios de bolsa de proveedores de mercado'
+              : 'Datos de fuentes oficiales'
+          }; cada pieza indica su origen, fecha de consulta y transformaciones.
         </p>
         <p>
           Textos y gráficos bajo licencia <a href={sitio.licencia.url} rel="license">CC BY 4.0</a>.

@@ -2,6 +2,7 @@
 titulo: Precio de la vivienda en Canarias y España, nominal y real
 descripcion: Evolución del Índice de Precios de Vivienda del INE en Canarias y en España, en términos nominales y descontando la inflación con el IPC.
 pregunta: ¿Cómo ha evolucionado el precio de la vivienda en Canarias frente a España, en términos nominales y reales?
+seccion: economia
 territorio: Canarias y España
 periodo: Por determinar según el periodo común de IPV e IPC
 temas: [vivienda, inflación]

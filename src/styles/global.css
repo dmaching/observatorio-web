@@ -138,7 +138,8 @@ a:hover {
 }
 .navegacion {
   display: flex;
-  gap: 1.25rem;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
   font-size: var(--t-0);
 }
 .navegacion a {
@@ -320,6 +321,10 @@ a:hover {
   border-top: 1px solid var(--tinta);
   border-bottom: 1px solid var(--linea);
   color: var(--tenue);
+}
+
+.enlace-seccion {
+  margin-top: 1.25rem;
 }
 
 /* Banco de preguntas */
