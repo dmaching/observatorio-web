@@ -57,6 +57,11 @@ npm run preview  # sirve dist/ para revisarlo
    `tipo: powerbi` con la URL pública de inserción. Con `tipo: enlace` solo se enlaza.
 3. Añadir `publicado: AAAA-MM-DD` y cambiar `borrador` a `false`.
 
+El dashboard de `compensa-ganar-mas-salario-minimo` se genera con
+`python scripts/irpf/generar.py` (Python 3.11 o superior, sin dependencias): `modelo.py`
+calcula el IRPF y `plantilla.html` da el formato. No se edita a mano. Ojo: lo que hay en
+`public/dashboards/` se publica aunque la ficha siga en borrador (sin enlazar y con `noindex`).
+
 La información esencial de cada gráfico tiene que estar también en el texto de la ficha,
 no solo en tooltips.
 

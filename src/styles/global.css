@@ -425,6 +425,31 @@ a:hover {
   color: var(--tenue);
 }
 
+.prosa table {
+  border-collapse: collapse;
+  font-size: var(--t-0);
+}
+.prosa th,
+.prosa td {
+  padding: 0.4rem 1.25rem 0.4rem 0;
+  border-bottom: 1px solid var(--linea);
+  vertical-align: bottom;
+}
+.prosa td[align='right'],
+.prosa th[align='right'] {
+  padding-right: 0;
+  padding-left: 1.25rem;
+}
+.prosa td[align='right'] {
+  white-space: nowrap;
+}
+@media (max-width: 34rem) {
+  .prosa td[align='right'],
+  .prosa th[align='right'] {
+    padding-left: 0.6rem;
+  }
+}
+
 .fuentes {
   padding-left: 1.2rem;
 }
